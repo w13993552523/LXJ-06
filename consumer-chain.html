@@ -7,7 +7,11 @@
 .nutrition legend .nutrition-unit{font-size:11px;font-weight:400;vertical-align:0;margin:0;color:#71946b}
 </style><style>
 .dish-promo{margin:0 0 10px;border-radius:9px;overflow:hidden;background:#f3f8f0}.dish-promo img{display:block;width:100%;height:auto}
-</style><style>.chain-module{padding-bottom:10px;--ink:#245e38;--line:#e7eee4;font-variant-numeric:tabular-nums}
+</style><style>.trace .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.trace .tabs button{font-size:clamp(12px,3.5vw,14px);line-height:1.45;padding:6px 0 11px}
+.trace .tabs button span{display:block;font-size:12px}
+.trace .tabs button[aria-selected=true]:after{width:30px;left:calc(50% - 15px)}
+.chain-module{padding-bottom:10px;--ink:#245e38;--line:#e7eee4;font-variant-numeric:tabular-nums}
 .chain-module .card-title{margin:0;font-weight:600;font-size:13px;padding-left:6px;line-height:15px;color:#25432f}
 .chain-module .data-row,.report-sheet .data-row{line-height:1.55;padding:5px 0;gap:12px;align-items:baseline}
 .chain-module .data-row span:first-child,.report-sheet .data-row span:first-child{color:#748174;flex-shrink:0;max-width:40%}
@@ -71,7 +75,7 @@ const supplier = '肥西老母鸡食品有限公司';
 const storeName = '合肥政务万达店';
 const ingredients = [
   {
-    name:'毛豆烧鸡（鸡块）', material:'肥西老母鸡（整只），10KG/筐', product:'毛豆烧鸡鸡块（冷藏），1.7KG/包，6包/筐',
+    name:'毛豆烧鸡鸡块（冷藏）', material:'肥西老母鸡（整只），10KG/筐', product:'毛豆烧鸡鸡块（冷藏），1.7KG/包，6包/筐',
     rawLot:'2611170103', lot:'2611171601', rawMade:'11-17 04:10', received:'11-17 06:12', stocked:'11-17 06:35',
     rawBin:'冷藏1号库', rawSamples:[['11-17 07:00',2.6],['11-17 08:00',2.3],['11-17 09:00',2.5]],
     issued:'11-17 09:25', weight:'280 kg', start:'11-17 09:50', end:'11-17 16:00',
@@ -81,20 +85,33 @@ const ingredients = [
     samples:[['11-17 18:00',2.7],['11-17 22:00',2.4],['11-18 02:00',2.6]],
     dispatched:'11-18 05:05', depart:'11-18 05:30', arrived:'11-18 07:50', accepted:'11-18 08:00',
     transit:[['11-18 05:30',2.5],['11-18 06:40',2.7],['11-18 07:50',2.9]],
-    pack:'12 包（20.4 kg）', temp:'3.0°C', unit:'冷藏', truck:'皖A·K6286'
+    receiptNo:'MD2611180036', pack:'12 包（20.4 kg）', temp:'3.0°C', unit:'冷藏', truck:'皖A·K6286'
   },
   {
-    name:'冷冻毛豆米', material:'速冻毛豆仁，10KG/箱', product:'冷冻毛豆米，750g/包，10包/箱',
-    rawLot:'2611160205', lot:'2611171202', rawMade:'11-16 14:20', received:'11-17 05:50', stocked:'11-17 06:10',
-    rawBin:'冷冻1号库', rawSamples:[['11-17 06:30',-20.5],['11-17 07:30',-20.1],['11-17 08:30',-20.8]],
-    issued:'11-17 08:55', weight:'150 kg', start:'11-17 09:10', end:'11-17 12:00',
-    steps:[['11-17 09:10','原料复核与筛选'],['11-17 09:40','低温分选与称量'],['11-17 11:10','定量分装'],['11-17 12:00','封口与金属检测']],
-    checked:'11-17 12:15', sensory:'色泽、颗粒状态及杂质', value:'-19.6', range:'≤ -18',
-    finishedReceived:'11-17 12:40', finishedStocked:'11-17 13:00', bin:'冷冻2号库',
-    samples:[['11-17 14:00',-20.2],['11-17 20:00',-20.6],['11-18 02:00',-20.4]],
-    dispatched:'11-18 05:10', depart:'11-18 05:30', arrived:'11-18 07:50', accepted:'11-18 08:05',
-    transit:[['11-18 05:30',-20.1],['11-18 06:40',-19.6],['11-18 07:50',-19.3]],
-    pack:'12 包（9 kg）', temp:'-19.1°C', unit:'冷冻', truck:'皖A·K6286'
+    name:'肥西老母鸡（整只）', material:'肥西老母鸡（整只），10KG/筐', product:'肥西老母鸡（整只），10KG/筐',
+    rawLot:'2611020106', lot:'2611023000', rawMade:'11-02 04:20', received:'11-02 06:45', stocked:'11-02 07:10',
+    rawBin:'冷藏1号库', rawSamples:[['11-02 07:30',2.8],['11-02 08:50',2.5],['11-02 10:10',2.4]],
+    issued:'11-02 10:40', weight:'200 kg', start:'11-02 11:07', end:'11-02 15:26',
+    steps:[['11-02 11:07','整鸡验料与分级'],['11-02 11:50','修整与清洗'],['11-02 14:30','沥水、称重与装筐'],['11-02 15:26','封筐与批次复核']],
+    checked:'11-02 15:48', sensory:'体表色泽、气味及完整性', value:'2.5', range:'0～4',
+    finishedReceived:'11-02 16:15', finishedStocked:'11-02 16:35', bin:'冷藏2号库',
+    samples:[['11-02 17:00',2.6],['11-02 21:30',2.3],['11-03 02:00',2.5]],
+    dispatched:'11-03 04:55', depart:'11-03 05:20', arrived:'11-03 07:20', accepted:'11-03 07:32',
+    transit:[['11-03 05:20',2.4],['11-03 06:20',2.6],['11-03 07:20',2.8]],
+    receiptNo:'MD2611030027', pack:'2 筐（20 kg）', temp:'2.9°C', unit:'冷藏', truck:'皖A·K6286'
+  },
+  {
+    name:'卤鸡腿（冷藏）', material:'肥西老母鸡（整只），10KG/筐', product:'卤鸡腿（冷藏），10个/包，10包/筐',
+    rawLot:'2611010108', lot:'2611020629', rawMade:'11-01 11:10', received:'11-01 14:05', stocked:'11-01 14:30',
+    rawBin:'冷藏1号库', rawSamples:[['11-01 15:00',2.7],['11-01 16:30',2.4],['11-01 18:00',2.6]],
+    issued:'11-01 19:15', weight:'320 kg', start:'11-01 19:48', end:'11-02 06:29',
+    steps:[['11-01 19:48','整鸡分割与鸡腿挑选'],['11-01 20:30','修整与腌制'],['11-01 21:21','卤制'],['11-01 23:05','快速冷却'],['11-02 05:40','定量分装与封口'],['11-02 06:29','包装与标签复核']],
+    checked:'11-02 06:50', sensory:'卤制色泽、香气和组织形态', value:'3.1', range:'0～4',
+    finishedReceived:'11-02 07:15', finishedStocked:'11-02 07:35', bin:'熟食冷藏3号库',
+    samples:[['11-02 08:00',2.9],['11-02 09:00',2.6],['11-02 10:00',2.7]],
+    dispatched:'11-02 10:20', depart:'11-02 10:40', arrived:'11-02 12:30', accepted:'11-02 12:42',
+    transit:[['11-02 10:40',2.7],['11-02 11:35',2.8],['11-02 12:30',3.0]],
+    receiptNo:'MD2611020048', pack:'3 包（30 个）', temp:'3.1°C', unit:'冷藏', truck:'皖A·K6139'
   }
 ];
 const recipe=['锅中混合90g菜籽油和40g熟猪油，烧至180°C；','倒入1700g鸡块，煸炒至鸡块表面泛黄出油；','下入60g姜片、60g拍蒜、50g剁椒，炒出香味；','下入毛豆烧鸡料快速翻炒使鸡块上色入味；','加入水和120g皮冻烧开；','下入750g豆米，大火收汁，出锅前加入30g葱段翻拌均匀。'];
@@ -165,7 +182,7 @@ function delivery(d){
   return component('物流配送',d.depart,rows([['配送线路','合肥仓 → '+storeName],['配送车辆',d.truck],['运输温区',d.unit+'区'],['发车时间',fullTime(d.depart)],['到店时间',fullTime(d.arrived)]])+temperature(d.transit,'配送温度'));
 }
 function receipt(d){
-  return component('门店收货',d.accepted,rows([['收货门店',storeName],['到店时间',fullTime(d.arrived)],['收货时间',fullTime(d.accepted)],['收货单号','MD2611180036'],['物料名称',d.product],['批号',d.lot],['实收数量',d.pack],['收货温度',d.temp],['包装检查','封口完好，标签清晰'],['验收结果','验收合格']]));
+  return component('门店收货',d.accepted,rows([['收货门店',storeName],['到店时间',fullTime(d.arrived)],['收货时间',fullTime(d.accepted)],['收货单号',d.receiptNo],['物料名称',d.product],['批号',d.lot],['实收数量',d.pack],['收货温度',d.temp],['包装检查','封口完好，标签清晰'],['验收结果','验收合格']]));
 }
 function reportName(d,finished){
   return (finished?d.name:d.material.split('，')[0])+'批次检验报告';
@@ -174,7 +191,7 @@ function showReport(kind){
   const d=ingredients[selected],finished=stageSelected[selected]!==0,lot=finished?d.lot:d.rawLot;
   const title=kind==='batch'?reportName(d,finished):kind==='external'?'外检报告':'成品检验记录';
   const content=kind==='test'?tests(d).map(([item,part,unit,v,range])=>[part,v+(unit==='°C'?unit:'')]):
-    kind==='external'?[['检验类别','委托检验'],['检验项目',selected?'农药残留':'兽药残留'],['结果','符合送检要求']]:
+    kind==='external'?[['检验类别','委托检验'],['检验项目','兽药残留'],['结果','符合送检要求']]:
     [['检验项目','感官、包装、温度'],['检验结果','合格']];
   openDialog(title,`<div class="report-sheet">${rows([['报告编号',({test:'CJ',external:'WJ',batch:'PJ'})[kind]+lot],['物料名称',finished?d.product:d.material],['批号',lot],...content])}</div><p class="sample-note">演示样张，仅供页面预览</p>`);
 }
@@ -187,13 +204,13 @@ const stages=[
 ];
 function render(){
   const d=ingredients[selected],i=stageSelected[selected];
-  tabs.innerHTML=ingredients.map((x,n)=>`<button id="tab-${n}" role="tab" aria-selected="${n===selected}" tabindex="${n===selected?0:-1}" aria-controls="ingredient-panel" data-tab="${n}">${x.name}</button>`).join('');
+  tabs.innerHTML=ingredients.map((x,n)=>`<button id="tab-${n}" role="tab" aria-selected="${n===selected}" tabindex="${n===selected?0:-1}" aria-controls="ingredient-panel" data-tab="${n}">${x.name.replace(/（.*）$/, '<span>$&</span>')}</button>`).join('');
   panel.setAttribute('aria-labelledby','tab-'+selected);
   panel.classList.add('chain-module');
   const buttons=chainStages.map(([top,bottom,path],n)=>`<button id="chain-tab-${n}" class="chain-stage" role="tab" aria-label="${top+bottom}" data-stage="${n}" aria-selected="${i===n}" tabindex="${i===n?0:-1}" aria-controls="chain-detail">
     <svg viewBox="0 0 28 28" aria-hidden="true"><path d="${path}"/></svg><strong>${top}<br>${bottom}</strong></button>`).join('');
   panel.innerHTML=`<section class="white-card supplier-info"><h3 class="card-title">原料供应商</h3>
-    ${rows([['供应商名称',supplier],['原料名称',d.name],['原料批次',d.rawLot]])}</section>
+    ${rows([['供应商名称',supplier],['原料名称',d.name],['原料批次',d.lot]])}</section>
     <div class="chain-heading"><strong>溯源链路</strong><span>共 5 个阶段</span></div>
     <div class="chain-nav" role="tablist" aria-label="${d.name}的溯源阶段">${buttons}</div>
     <div class="chain-progress"><button data-stage="${i-1}" ${i===0?'disabled':''}>‹ 上一阶段</button><span>${i+1} / ${chainStages.length}</span><button data-stage="${i+1}" ${i===chainStages.length-1?'disabled':''}>下一阶段 ›</button></div>
