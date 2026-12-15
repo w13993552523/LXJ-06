@@ -60,7 +60,6 @@
 .phone .content .dish-name{margin:0 4px 10px;padding:21px 50px 21px 1px}
 @media(max-width:350px){.nav h1{font-size:16px}.nav .capsule{width:80px}}
 .test-overview{padding:10px 12px;background:#e5f6ea;border-radius:7px;color:#227546;font-size:13px;font-weight:600;margin:5px 0 10px}
-.time-note{padding:9px 10px;background:#fff6e5;color:#895b24;font-size:11px;line-height:1.6;border-radius:6px;margin:8px 0 0}
 .chain-module .chain-nav{gap:7px}
 .chain-module .data-row,.report-sheet .data-row{font-size:12px}
 .trace .tabs button[aria-selected=true]:after{height:3px;width:34px;left:calc(50% - 17px)}
@@ -91,7 +90,6 @@
 <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><h2 id="dialog-title"></h2><div id="dialog-body"></div><button class="dialog-close" id="dialog-close">关闭</button></div></dialog>
 <div class="toast" role="status" aria-live="polite"></div>
 <script>'use strict';
-const storeName='合肥政务万达店';
 const ingredients = [
   {
     name:'肥西老母鸡（整只）', supplier:'肥西老母鸡食品有限公司', product:'肥西老母鸡（整只），10KG/筐', lot:'2611023000',
@@ -104,17 +102,17 @@ const ingredients = [
     from:'肥西央厨成品仓', warehouse:'供应链合肥仓', bin:'合肥冷藏库',
     received:'11-03 15:10', stocked:'11-03 15:35', stored:'11-03 16:00',
     samples:[['11-03 16:00',-18.3],['11-09 12:00',-18.7],['11-16 06:45',-18.2]],
-    dispatched:'11-16 07:35', depart:'11-16 08:26', arrived:'11-16 18:05', accepted:'11-16 18:28',
+    dispatched:'11-16 07:35', depart:'11-16 08:26', arrived:'11-16 18:05', accepted:'11-16 08:28',
     transit:[['11-16 08:26',-3],['11-16 13:15',-5],['11-16 18:05',-6]],
-    route:'B彭立宏AH', quantity:'2 筐（20 kg）', receipt:'8302226875', temp:'-6°C', pack:'封装完好，批号清晰',
+    route:'B彭立宏AH', temp:'-6°C',
     external:'兽药残留', batch:'感官、挥发性盐基氮等 6 项'
   },
   {
-    name:'矿泉水，农夫山泉', supplier:'农夫山泉（淳安坪山）有限公司', product:'矿泉水，农夫山泉，4L×6瓶/箱', code:'1100000201',
-    lot:'20261015PS01', made:'10-15', from:'供应链合肥仓（CDC-XMCP）', warehouse:'供应链合肥仓（CDC-XMCP）', bin:'合肥常温库',
+    name:'矿泉水，农夫山泉', supplier:'农夫山泉（淳安坪山）有限公司', product:'矿泉水，农夫山泉，4L×6瓶/箱',
+    lot:'20261015PS01', made:'10-15', from:'供应链合肥仓', warehouse:'供应链合肥仓', bin:'合肥常温库',
     received:'10-27 09:21', stocked:'10-27 09:46', stored:'10-27 10:00',
-    dispatched:'10-28 17:30', depart:'10-29 08:10', arrived:'10-29 13:36', accepted:'10-29 13:36',
-    route:'合肥仓 → 政务区常温配送线', quantity:'4 箱（24 瓶，共 96 L）', receipt:'8302210962', pack:'瓶盖密封，瓶身无破损、无渗漏',
+    dispatched:'10-28 17:30', depart:'10-29 08:10', arrived:'10-29 13:36', accepted:'10-29 08:28',
+    route:'合肥仓 → 政务区常温配送线',
     external:'微生物指标', batch:'外观、气味、包装密封性'
   }
 ];
@@ -134,7 +132,7 @@ const fullTime = t => '2026-' + t;
 const stamp = t => `<time datetime="${fullTime(t).replace(' ','T')}">${fullTime(t)}</time>`;
 const ordered = list => [...list].sort(([a],[b])=>a.localeCompare(b));
 const rows = data => data.map(([k,v])=>`<div class="data-row"><span>${k}</span><span>${v}</span></div>`).join('');
-const component = (title,t,body) => `<article class="white-card chain-component" data-at="${fullTime(t)}"><header><h3 class="card-title">${title}</h3>${stamp(t)}</header>${body}</article>`;
+const component = (title,t,body,showTime=true) => `<article class="white-card chain-component" data-at="${fullTime(t)}"><header><h3 class="card-title">${title}</h3>${showTime?stamp(t):''}</header>${body}</article>`;
 const linkDoc = (label,kind) => `<button type="button" class="chain-doc" data-doc="${kind}"><span>${label}</span><b aria-hidden="true">›</b></button>`;
 function temperature(samples,label){
   const records=ordered(samples), values=records.map(x=>x[1]),min=Math.min(...values),max=Math.max(...values);
@@ -162,19 +160,20 @@ function processing(d){
 function warehousing(d){
   const report=d.name+'批次检验报告';
   return component('仓储入库',d.stocked,rows([['供应商名称',d.supplier],['生产商名称',d.supplier],
-    ...(d.code?[['物料编码',d.code]]:[]),['物料名称',d.product],['批号',d.lot],['生产日期',fullTime(d.made).slice(0,10)],['调出仓名称',d.from],['收货时间',fullTime(d.received)],['入库日期',fullTime(d.stocked)],['批检报告名称',report]])+
+    ['物料名称',d.product],['生产日期',fullTime(d.made).slice(0,10)],['调出仓名称',d.from],['收货时间',fullTime(d.received)],['入库日期',fullTime(d.stocked)],['批检报告名称',report]])+
     '<div class="report-links">'+linkDoc('批检报告','batch')+linkDoc('外检报告','external')+'</div>')+
     component('仓储存储',d.stored,rows([['仓库名称',d.warehouse],['库位名称',d.bin]])+
-      (d.samples?temperature(d.samples,'温度与采集时间'):rows([['储存方式','常温储存'],['存放条件','阴凉干燥，避免阳光直射'],['包装状态','原箱密封，离地存放']])));
+      (d.samples?temperature(d.samples,'温度与采集时间'):''));
 }
 function delivery(d){
-  return component('仓储出库',d.dispatched,rows([['出库日期/时间',fullTime(d.dispatched)],['出库仓库',d.warehouse],['物料名称',d.product],['批号',d.lot],['出库数量',d.quantity],['出库去向',storeName]]))+
+  return component('仓储出库',d.dispatched,rows([['出库时间',fullTime(d.dispatched)]]),false)+
     component('物流配送',d.depart,rows([['配送线路',d.route],['发车时间',fullTime(d.depart)],['到店时间',fullTime(d.arrived)],['配送温度',d.transit?'-6°C ～ -3°C':'常温']])+
       (d.transit?temperature(d.transit,'配送温度'):rows([['运输方式','常温厢式车，遮光防雨']])));
 }
 function receipt(d){
-  return component('门店收货',d.accepted,rows([['收货门店',storeName],['收货单号',d.receipt],['到店时间',fullTime(d.arrived)],['收货时间',fullTime(d.accepted)],['收货温度',d.temp||'常温'],['物料名称',d.product],['批号',d.lot],['实收数量',d.quantity],['包装检查',d.pack],['验收结果','验收合格']])+
-    (d.temp?'<p class="time-note">原记录为 08:28，早于到店时间。此处按 18:28 演示，实际收货时间待核实。</p>':''));
+  return component('门店收货',d.accepted,rows([
+    ['收货时间',fullTime(d.accepted)],['收货温度',d.temp||'常温']
+  ]),false);
 }
 function showReport(kind){
   const d=ingredients[selected];
@@ -194,7 +193,7 @@ function render(){
   const buttons=list.map(([top,bottom,path],n)=>`<button id="chain-tab-${n}" class="chain-stage" role="tab" aria-label="${top+bottom}" data-stage="${n}" aria-selected="${i===n}" tabindex="${i===n?0:-1}" aria-controls="chain-detail">
     <svg viewBox="0 0 28 28" aria-hidden="true"><path d="${path}"/></svg><strong>${top}<br>${bottom}</strong></button>`).join('');
   panel.innerHTML=`<section class="white-card supplier-info"><h3 class="card-title">原料供应商</h3>
-    ${rows([['供应商名称',d.supplier],['原料名称',d.name],['原料批次',d.lot]])}</section>
+    ${rows([['供应商名称',d.supplier],['原料名称',d.name]])}</section>
     <div class="chain-heading"><strong>溯源链路</strong><span>共 ${list.length} 个阶段</span></div>
     <div class="chain-nav" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" role="tablist" aria-label="${d.name}的溯源阶段">${buttons}</div>
     <div class="chain-progress"><button data-stage="${i-1}" ${i===0?'disabled':''}>‹ 上一阶段</button><span>${i+1} / ${visibleStages().length}</span><button data-stage="${i+1}" ${i===visibleStages().length-1?'disabled':''}>下一阶段 ›</button></div>
