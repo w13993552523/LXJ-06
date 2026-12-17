@@ -113,8 +113,7 @@ const ingredients = [
     name:'矿泉水，农夫山泉', supplier:'农夫山泉（淳安坪山）有限公司', product:'矿泉水，农夫山泉，4L×6瓶/箱',
     lot:'20261015PS01', from:'供应链合肥仓', warehouse:'供应链合肥仓', bin:'合肥常温库',
     received:'10-27 09:21', stocked:'10-27 09:46', stored:'10-27 10:00',
-    dispatched:'10-28 17:30', depart:'10-29 08:10', arrived:'10-29 13:36',
-    batch:'外观、气味、包装密封性'
+    dispatched:'10-28 17:30', depart:'10-29 08:10', arrived:'10-29 13:36'
   }
 ];
 const recipe=['核对肥西老母鸡的批次和包装，按门店要求备料。','将处理好的鸡肉分切、清洗，按份称量。','加入农夫山泉矿泉水，加热后撇去浮沫。','小火慢炖至鸡肉熟透、汤色金黄，复核出品后分装小份。'];
@@ -175,16 +174,15 @@ function receipt(d){
 }
 function showReport(kind){
   const d=ingredients[selected];
-  if(kind==='test'||kind==='external'){
-    const title=kind==='test'?'成品检验记录':'外检报告';
+  const title={batch:'批检报告', external:'外检报告', test:'成品检验记录'}[kind];
+  if(kind!=='batch'||!d.tests){
     openDialog('附件预览',`<article class="attachment-sample">
       <h3>${title}</h3><p>${d.name}</p>
       <p class="attachment-note">演示样件，仅供预览</p>
     </article>`);
     return;
   }
-  const content=d.tests?[['检验时间',fullTime(d.checked)],...d.tests.map(([item,part,unit,result])=>[item,result+(unit==='mg/100g'?' '+unit:'')]),['结论','6 项合格']]:
-    [['检验项目',d.batch],['检验结果','合格']];
+  const content=[['检验时间',fullTime(d.checked)],...d.tests.map(([item,part,unit,result])=>[item,result+(unit==='mg/100g'?' '+unit:'')]),['结论','6 项合格']];
   openDialog(d.name+'批次检验报告',`<div class="report-sheet">${rows([['报告编号','PJ'+d.lot],['物料名称',d.product],['批号',d.lot],...content])}</div><p class="sample-note">演示样张，仅供页面预览</p>`);
 }
 const stageViews=[processing,warehousing,delivery,receipt];
