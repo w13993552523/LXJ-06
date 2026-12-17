@@ -59,7 +59,10 @@
 .content .review-float{position:absolute;right:18px;top:2px;transform:scale(.75);transform-origin:top right}
 .phone .content .dish-name{margin:0 4px 10px;padding:21px 50px 21px 1px}
 @media(max-width:350px){.nav h1{font-size:16px}.nav .capsule{width:80px}}
-.test-overview{padding:10px 12px;background:#e5f6ea;border-radius:7px;color:#227546;font-size:13px;font-weight:600;margin:5px 0 10px}
+.attachment-sample{width:min(100%,250px);min-height:245px;margin:auto;padding:36px 18px 20px;background:#fdfdfb;border:1px solid #dce6da;border-top:4px solid var(--green);border-radius:4px;box-shadow:0 4px 16px #24483314;text-align:center;display:flex;flex-direction:column;gap:10px}
+.attachment-sample h3{margin:0;color:#263a2a;font-size:19px}
+.attachment-sample p{margin:0;line-height:1.6}
+.attachment-sample .attachment-note{margin-top:auto;color:#657265;font-size:11px}
 .chain-module .chain-nav{gap:7px}
 .chain-module .data-row,.report-sheet .data-row{font-size:12px}
 .trace .tabs button[aria-selected=true]:after{height:3px;width:34px;left:calc(50% - 17px)}
@@ -93,7 +96,7 @@
 const ingredients = [
   {
     name:'肥西老母鸡（整只）', supplier:'肥西老母鸡食品有限公司', product:'肥西老母鸡（整只），10KG/筐', lot:'2611023000',
-    start:'11-02 11:07', made:'11-02 15:26', end:'11-02 18:42', process:'BZ', checked:'11-03 13:34',
+    start:'11-02 11:07', end:'11-02 18:42', checked:'11-03 13:34',
     tests:[
       ['感官-活禽','感官','/','符合要求','符合要求'],
       ['挥发性盐基氮','挥发性盐基氮','mg/100g','4.86','(-∞,15]'],
@@ -102,18 +105,16 @@ const ingredients = [
     from:'肥西央厨成品仓', warehouse:'供应链合肥仓', bin:'合肥冷藏库',
     received:'11-03 15:10', stocked:'11-03 15:35', stored:'11-03 16:00',
     samples:[['11-03 16:00',-18.3],['11-09 12:00',-18.7],['11-16 06:45',-18.2]],
-    dispatched:'11-16 07:35', depart:'11-16 08:26', arrived:'11-16 18:05', accepted:'11-16 08:28',
+    dispatched:'11-16 07:35', depart:'11-16 08:26', arrived:'11-16 18:05',
     transit:[['11-16 08:26',-3],['11-16 13:15',-5],['11-16 18:05',-6]],
-    route:'B彭立宏AH', temp:'-6°C',
-    external:'兽药残留', batch:'感官、挥发性盐基氮等 6 项'
+    temp:'-6°C'
   },
   {
     name:'矿泉水，农夫山泉', supplier:'农夫山泉（淳安坪山）有限公司', product:'矿泉水，农夫山泉，4L×6瓶/箱',
-    lot:'20261015PS01', made:'10-15', from:'供应链合肥仓', warehouse:'供应链合肥仓', bin:'合肥常温库',
+    lot:'20261015PS01', from:'供应链合肥仓', warehouse:'供应链合肥仓', bin:'合肥常温库',
     received:'10-27 09:21', stocked:'10-27 09:46', stored:'10-27 10:00',
-    dispatched:'10-28 17:30', depart:'10-29 08:10', arrived:'10-29 13:36', accepted:'10-29 08:28',
-    route:'合肥仓 → 政务区常温配送线',
-    external:'微生物指标', batch:'外观、气味、包装密封性'
+    dispatched:'10-28 17:30', depart:'10-29 08:10', arrived:'10-29 13:36',
+    batch:'外观、气味、包装密封性'
   }
 ];
 const recipe=['核对肥西老母鸡的批次和包装，按门店要求备料。','将处理好的鸡肉分切、清洗，按份称量。','加入农夫山泉矿泉水，加热后撇去浮沫。','小火慢炖至鸡肉熟透、汤色金黄，复核出品后分装小份。'];
@@ -139,48 +140,50 @@ function temperature(samples,label){
   const points=records.map(([,v],i)=>[32+i*114,59-26*(v-min)/Math.max(.5,max-min)]);
   const line=points.map(p=>p.join(',')).join(' ');
   return `<figure class="temps"><figcaption><span>${label}</span><strong>${min} ～ ${max}°C</strong></figcaption>
-    <svg viewBox="0 0 292 96" role="img" aria-label="${label}按采集时间从早到晚排列">
+    <svg viewBox="0 0 292 77" role="img" aria-label="${label}按采集时间从早到晚排列">
       <path d="M32 71H260M32 48H260M32 25H260" stroke="#dceadc" stroke-dasharray="3 3"/>
       <polygon points="32,71 ${line} 260,71" fill="#d9efdf" opacity=".85"/>
       <polyline points="${line}" stroke="#399454" stroke-width="2" fill="none" stroke-linejoin="round"/>
-      ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="white" stroke="#31844b" stroke-width="2"/><text x="${x}" y="${y-10}">${values[i]}°C</text><text class="tick" x="${x}" y="88">${records[i][0].replace(' ',' · ')}</text>`).join('')}
+      ${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="white" stroke="#31844b" stroke-width="2"/><text x="${x}" y="${y-10}">${values[i]}°C</text>`).join('')}
     </svg></figure>`;
 }
 function processing(d){
-  const checks=d.tests.map(([item,part,unit,result,range],i)=>`<div class="check-item">
-    <div class="check-head"><strong>序号 ${i+1} · ${item}</strong><span>合格</span></div>
-    ${rows([['检测项目',item],['检测分项',part],['计量单位',unit],['报出值',result],['合格范围',range],['结论','合格']])}</div>`).join('');
   return component('央厨加工',d.start,
-    rows([['央厨名称',d.supplier],['成品名称（SAP物料名称）',d.product],['批号',d.lot],['工序',d.process]])+
-    '<h4>生产记录</h4>'+rows([['生产开始日期',fullTime(d.start).slice(0,10)],['生产开始时间',fullTime(d.start)],['生产日期',fullTime(d.made)],['生产结束日期',fullTime(d.end).slice(0,10)],['生产结束时间',fullTime(d.end)]])+
-    '<h4>成品检验</h4>'+rows([['检验时间',fullTime(d.checked)],['物料名称',d.product],['批号',d.lot]])+
-    '<div class="test-overview">共检验 6 项，全部合格</div>'+checks+
-    '<div class="report-links">'+linkDoc('附件 · 成品检验记录','test')+'</div>');
+    rows([['成品名称（SAP物料名称）',d.product]])+
+    '<h4>生产记录</h4>'+rows([['生产开始时间',fullTime(d.start)],['生产结束时间',fullTime(d.end)]])+
+    '<h4>成品检验</h4><div class="report-links">'+linkDoc('附件 · 成品检验记录','test')+'</div>',false);
 }
 function warehousing(d){
   const report=d.name+'批次检验报告';
   return component('仓储入库',d.stocked,rows([['供应商名称',d.supplier],['生产商名称',d.supplier],
-    ['物料名称',d.product],['生产日期',fullTime(d.made).slice(0,10)],['调出仓名称',d.from],['收货时间',fullTime(d.received)],['入库日期',fullTime(d.stocked)],['批检报告名称',report]])+
-    '<div class="report-links">'+linkDoc('批检报告','batch')+linkDoc('外检报告','external')+'</div>')+
+    ['调出仓名称',d.from],['收货时间',fullTime(d.received)],['批检报告名称',report]])+
+    '<div class="report-links">'+linkDoc('批检报告','batch')+linkDoc('外检报告','external')+'</div>',false)+
     component('仓储存储',d.stored,rows([['仓库名称',d.warehouse],['库位名称',d.bin]])+
-      (d.samples?temperature(d.samples,'温度与采集时间'):''));
+      (d.samples?temperature(d.samples,'仓储温度'):''));
 }
 function delivery(d){
   return component('仓储出库',d.dispatched,rows([['出库时间',fullTime(d.dispatched)]]),false)+
-    component('物流配送',d.depart,rows([['配送线路',d.route],['发车时间',fullTime(d.depart)],['到店时间',fullTime(d.arrived)],['配送温度',d.transit?'-6°C ～ -3°C':'常温']])+
+    component('物流配送',d.depart,rows([['发车时间',fullTime(d.depart)],['配送温度',d.transit?'-6°C ～ -3°C':'常温']])+
       (d.transit?temperature(d.transit,'配送温度'):rows([['运输方式','常温厢式车，遮光防雨']])));
 }
 function receipt(d){
-  return component('门店收货',d.accepted,rows([
-    ['收货时间',fullTime(d.accepted)],['收货温度',d.temp||'常温']
+  return component('门店收货',d.arrived,rows([
+    ['到店时间',fullTime(d.arrived)],['收货温度',d.temp||'常温']
   ]),false);
 }
 function showReport(kind){
   const d=ingredients[selected];
-  const title=kind==='batch'?d.name+'批次检验报告':kind==='external'?'外检报告':'成品检验记录';
-  const content=kind==='test'||(kind==='batch'&&d.tests)?[['检验时间',fullTime(d.checked)],...d.tests.map(([item,part,unit,result])=>[item,result+(unit==='mg/100g'?' '+unit:'')]),['结论','6 项合格']]:
-    [['检验项目',kind==='external'?d.external:d.batch],['检验结果','合格']];
-  openDialog(title,`<div class="report-sheet">${rows([['报告编号',({test:'CJ',external:'WJ',batch:'PJ'})[kind]+d.lot],['物料名称',d.product],['批号',d.lot],...content])}</div><p class="sample-note">演示样张，仅供页面预览</p>`);
+  if(kind==='test'||kind==='external'){
+    const title=kind==='test'?'成品检验记录':'外检报告';
+    openDialog('附件预览',`<article class="attachment-sample">
+      <h3>${title}</h3><p>${d.name}</p>
+      <p class="attachment-note">演示样件，仅供预览</p>
+    </article>`);
+    return;
+  }
+  const content=d.tests?[['检验时间',fullTime(d.checked)],...d.tests.map(([item,part,unit,result])=>[item,result+(unit==='mg/100g'?' '+unit:'')]),['结论','6 项合格']]:
+    [['检验项目',d.batch],['检验结果','合格']];
+  openDialog(d.name+'批次检验报告',`<div class="report-sheet">${rows([['报告编号','PJ'+d.lot],['物料名称',d.product],['批号',d.lot],...content])}</div><p class="sample-note">演示样张，仅供页面预览</p>`);
 }
 const stageViews=[processing,warehousing,delivery,receipt];
 function visibleStages(){return ingredients[selected].tests?chainStages:chainStages.slice(1)}
