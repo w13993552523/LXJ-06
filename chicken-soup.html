@@ -65,6 +65,13 @@
 .attachment-sample .attachment-note{margin-top:auto;color:#657265;font-size:11px}
 .chain-module .chain-nav{gap:7px}
 .chain-module .data-row,.report-sheet .data-row{font-size:12px}
+.production-step-date{font-size:11px;color:#657265;margin:0 0 8px}
+.production-steps{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5;border:1px solid #e1ebde;border-radius:5px}
+.production-steps th,.production-steps td{padding:8px 7px;text-align:left;border-bottom:1px solid #e6eee2;vertical-align:middle}
+.production-steps th{background:#f0f6ed;color:#315d3a;font-weight:600}
+.production-steps th:last-child,.production-steps td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.production-steps td:first-child{overflow-wrap:anywhere}
+.production-steps td:last-child{color:#45554a}
 .trace .tabs button[aria-selected=true]:after{height:3px;width:34px;left:calc(50% - 17px)}
 .demo-note{color:#657265;font-size:11px;line-height:1.6;padding-bottom:10px}
 #dialog{width:calc(100% - 42px);max-width:360px}
@@ -97,6 +104,16 @@ const ingredients = [
   {
     name:'肥西老母鸡（整只）', supplier:'肥西老母鸡食品有限公司', product:'肥西老母鸡（整只），10KG/筐', lot:'2611023000',
     start:'11-02 11:07', end:'11-02 18:42', checked:'11-03 13:34',
+    productionSteps:[
+      ['活禽进厂验收','11-02 11:07','11-02 11:35'],
+      ['宰前检验','11-02 11:35','11-02 12:00'],
+      ['屠宰放血','11-02 12:00','11-02 12:40'],
+      ['浸烫脱毛','11-02 12:40','11-02 13:20'],
+      ['去内脏、净膛','11-02 13:20','11-02 14:10'],
+      ['清洗及宰后检验','11-02 14:10','11-02 15:00'],
+      ['预冷沥水','11-02 15:00','11-02 17:20'],
+      ['净鸡分级、称重及包装','11-02 17:20','11-02 18:42']
+    ],
     tests:[
       ['感官-活禽','感官','/','符合要求','符合要求'],
       ['挥发性盐基氮','挥发性盐基氮','mg/100g','4.86','(-∞,15]'],
@@ -147,9 +164,16 @@ function temperature(samples,label){
     </svg></figure>`;
 }
 function processing(d){
+  const productionSteps=d.productionSteps.map(([name,start,end])=>`<tr>
+    <td>${name}</td><td>${start.slice(6)} – ${end.slice(6)}</td>
+  </tr>`).join('');
   return component('央厨加工',d.start,
     rows([['成品名称（SAP物料名称）',d.product]])+
     '<h4>生产记录</h4>'+rows([['生产开始时间',fullTime(d.start)],['生产结束时间',fullTime(d.end)]])+
+    `<h4>生产工序</h4><p class="production-step-date">${fullTime(d.start).slice(0,10)} · 示例时间</p>
+    <table class="production-steps" aria-label="生产工序"><thead><tr><th scope="col">工序名称</th><th scope="col">工序时间</th></tr></thead>
+      <tbody>${productionSteps}</tbody>
+    </table>`+
     '<h4>成品检验</h4><div class="report-links">'+linkDoc('附件 · 成品检验记录','test')+'</div>',false);
 }
 function warehousing(d){
