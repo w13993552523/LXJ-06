@@ -178,8 +178,10 @@ function processing(d){
   const productionSteps=d.productionSteps.map(([name,start,end])=>`<tr>
     <td>${name}</td><td>${start.slice(6)} – ${end.slice(6)}</td>
   </tr>`).join('');
+  const productFields=[['成品名称（SAP物料名称）',d.product]];
+  if(d.processingName==='供应商加工')productFields.unshift(['生产商名称',d.supplier]);
   return component(d.processingName,d.start,
-    rows([['成品名称（SAP物料名称）',d.product]])+
+    rows(productFields)+
     '<h4>生产记录</h4>'+rows([['生产开始时间',fullTime(d.start)],['生产结束时间',fullTime(d.end)]])+
     `<h4>生产工序</h4><p class="production-step-date">${fullTime(d.start).slice(0,10)} · 示例时间</p>
     <table class="production-steps" aria-label="生产工序"><thead><tr><th scope="col">工序名称</th><th scope="col">工序时间</th></tr></thead>
@@ -235,8 +237,8 @@ function render(){
   const list=visibleStages();
   const buttons=list.map(([top,bottom,path],n)=>`<button id="chain-tab-${n}" class="chain-stage" role="tab" aria-label="${top+bottom}" data-stage="${n}" aria-selected="${i===n}" tabindex="${i===n?0:-1}" aria-controls="chain-detail">
     <svg viewBox="0 0 28 28" aria-hidden="true"><path d="${path}"/></svg><strong>${top}<br>${bottom}</strong></button>`).join('');
-  panel.innerHTML=`<section class="white-card supplier-info"><h3 class="card-title">原料供应商</h3>
-    ${rows([['供应商名称',d.supplier],['原料名称',d.name]])}</section>
+  panel.innerHTML=`${d.processingName==='供应商加工'?'':`<section class="white-card supplier-info"><h3 class="card-title">原料供应商</h3>
+    ${rows([['供应商名称',d.supplier],['原料名称',d.name]])}</section>`}
     <div class="chain-heading"><strong>溯源链路</strong><span>共 ${list.length} 个阶段</span></div>
     <div class="chain-nav" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" role="tablist" aria-label="${d.name}的溯源阶段">${buttons}</div>
     <div class="chain-progress"><button data-stage="${i-1}" ${i===0?'disabled':''}>‹ 上一阶段</button><span>${i+1} / ${visibleStages().length}</span><button data-stage="${i+1}" ${i===visibleStages().length-1?'disabled':''}>下一阶段 ›</button></div>
