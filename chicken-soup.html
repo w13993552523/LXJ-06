@@ -103,7 +103,7 @@
 const ingredients = [
   {
     name:'肥西老母鸡（整只）', supplier:'肥西老母鸡食品有限公司', product:'肥西老母鸡（整只），10KG/筐', lot:'2611023000',
-    start:'11-02 11:07', end:'11-02 18:42', checked:'11-03 13:34',
+    processingName:'央厨加工', start:'11-02 11:07', end:'11-02 18:42', checked:'11-03 13:34',
     productionSteps:[
       ['活禽进厂验收','11-02 11:07','11-02 11:35'],
       ['宰前检验','11-02 11:35','11-02 12:00'],
@@ -128,6 +128,17 @@ const ingredients = [
   },
   {
     name:'矿泉水，农夫山泉', supplier:'农夫山泉（淳安坪山）有限公司', product:'矿泉水，农夫山泉，4L×6瓶/箱',
+    processingName:'供应商加工', start:'10-15 08:00', end:'10-15 12:30',
+    productionSteps:[
+      ['水源取水','10-15 08:00','10-15 08:30'],
+      ['原水检验','10-15 08:30','10-15 09:00'],
+      ['原水过滤处理','10-15 09:00','10-15 09:40'],
+      ['瓶具准备及洁净处理','10-15 09:40','10-15 10:10'],
+      ['灌装封盖','10-15 10:10','10-15 11:00'],
+      ['外观及密封性检查','10-15 11:00','10-15 11:30'],
+      ['生产日期及批次喷码','10-15 11:30','10-15 11:50'],
+      ['成品装箱','10-15 11:50','10-15 12:30']
+    ],
     lot:'20261015PS01', from:'供应链合肥仓', warehouse:'供应链合肥仓', bin:'合肥常温库',
     received:'10-27 09:21', stocked:'10-27 09:46', stored:'10-27 10:00',
     dispatched:'10-28 17:30', depart:'10-29 08:10', arrived:'10-29 13:36'
@@ -167,7 +178,7 @@ function processing(d){
   const productionSteps=d.productionSteps.map(([name,start,end])=>`<tr>
     <td>${name}</td><td>${start.slice(6)} – ${end.slice(6)}</td>
   </tr>`).join('');
-  return component('央厨加工',d.start,
+  return component(d.processingName,d.start,
     rows([['成品名称（SAP物料名称）',d.product]])+
     '<h4>生产记录</h4>'+rows([['生产开始时间',fullTime(d.start)],['生产结束时间',fullTime(d.end)]])+
     `<h4>生产工序</h4><p class="production-step-date">${fullTime(d.start).slice(0,10)} · 示例时间</p>
@@ -210,7 +221,12 @@ function showReport(kind){
   openDialog(d.name+'批次检验报告',`<div class="report-sheet">${rows([['报告编号','PJ'+d.lot],['物料名称',d.product],['批号',d.lot],...content])}</div><p class="sample-note">演示样张，仅供页面预览</p>`);
 }
 const stageViews=[processing,warehousing,delivery,receipt];
-function visibleStages(){return ingredients[selected].tests?chainStages:chainStages.slice(1)}
+function visibleStages(){
+  if(ingredients[selected].processingName==='供应商加工'){
+    return [['供应商','加工','M5 24V10l7 4V9l7 4V5h5v19H5zM9 18h2m3 0h2m3 0h2'],...chainStages.slice(1)];
+  }
+  return chainStages;
+}
 function render(){
   const d=ingredients[selected],i=stageSelected[selected];
   tabs.innerHTML=ingredients.map((x,n)=>`<button id="tab-${n}" role="tab" aria-selected="${n===selected}" tabindex="${n===selected?0:-1}" aria-controls="ingredient-panel" data-tab="${n}">${x.name}</button>`).join('');
@@ -224,7 +240,7 @@ function render(){
     <div class="chain-heading"><strong>溯源链路</strong><span>共 ${list.length} 个阶段</span></div>
     <div class="chain-nav" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" role="tablist" aria-label="${d.name}的溯源阶段">${buttons}</div>
     <div class="chain-progress"><button data-stage="${i-1}" ${i===0?'disabled':''}>‹ 上一阶段</button><span>${i+1} / ${visibleStages().length}</span><button data-stage="${i+1}" ${i===visibleStages().length-1?'disabled':''}>下一阶段 ›</button></div>
-    <section id="chain-detail" role="tabpanel" aria-labelledby="chain-tab-${i}">${stageViews[i+(d.tests?0:1)](d)}</section>`;
+    <section id="chain-detail" role="tabpanel" aria-labelledby="chain-tab-${i}">${stageViews[i](d)}</section>`;
 }
 function switchStage(n){
   if(n<0||n>=visibleStages().length)return;
