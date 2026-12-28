@@ -127,7 +127,7 @@ const ingredients = [
     temp:'-6°C'
   },
   {
-    name:'矿泉水，农夫山泉', supplier:'农夫山泉（淳安坪山）有限公司', product:'矿泉水，农夫山泉，4L×6瓶/箱',
+    name:'矿泉水，农夫山泉', supplier:'农夫山泉(淳安坪山)有限公司', product:'矿泉水，农夫山泉，4L×6瓶/箱',
     processingName:'供应商加工', start:'10-15 08:00', end:'10-15 12:30',
     productionSteps:[
       ['水源取水','10-15 08:00','10-15 08:30'],
@@ -178,8 +178,9 @@ function processing(d){
   const productionSteps=d.productionSteps.map(([name,start,end])=>`<tr>
     <td>${name}</td><td>${start.slice(6)} – ${end.slice(6)}</td>
   </tr>`).join('');
-  const productFields=[['成品名称（SAP物料名称）',d.product]];
-  if(d.processingName==='供应商加工')productFields.unshift(['生产商名称',d.supplier]);
+  const productFields=d.processingName==='供应商加工'
+    ? [['供应商名称',d.supplier],['生产商名称',d.supplier],['原料名称',d.name]]
+    : [['成品名称（SAP物料名称）',d.product]];
   return component(d.processingName,d.start,
     rows(productFields)+
     '<h4>生产记录</h4>'+rows([['生产开始时间',fullTime(d.start)],['生产结束时间',fullTime(d.end)]])+
